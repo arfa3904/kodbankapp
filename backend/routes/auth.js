@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const { query } = require('../db');
 const router = express.Router();
 
-// POST /register - create new bank user (Cname, Cpwd, email; balance default 0)
+// POST /register - create new bank user (Cname, Cpwd, email; balance default 500000)
 router.post('/register', async (req, res) => {
     try {
         const { Cname, Cpwd, email } = req.body;
@@ -13,7 +13,7 @@ router.post('/register', async (req, res) => {
             return res.status(400).json({ success: false, message: 'Name, password and email are required.' });
         }
         await query(
-            'INSERT INTO BankUser (Cname, Cpwd, balance, email) VALUES (?, ?, 0, ?)',
+            'INSERT INTO BankUser (Cname, Cpwd, balance, email) VALUES (?, ?, 500000, ?)',
             [Cname.trim(), Cpwd, email.trim()]
         );
         res.status(201).json({ success: true, message: 'Registration successful. You can login now.' });
@@ -63,7 +63,7 @@ router.post('/login', async (req, res) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            sameSite: 'lax',
             maxAge: 3600000
         });
 

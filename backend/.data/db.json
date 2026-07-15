@@ -1,0 +1,173 @@
+{
+  "meta": {
+    "nextCid": 20,
+    "nextTokenId": 1,
+    "defaultBalanceMigrated": true,
+    "nextTxnId": 2
+  },
+  "BankUser": [
+    {
+      "Cid": 1,
+      "Cname": "ARFA SADAF",
+      "Cpwd": "arfa123",
+      "balance": 494524,
+      "email": "sadafarfa147@gmail.com"
+    },
+    {
+      "Cid": 2,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NjI0MzkyMiwiZXhwIjoxNzc2MjQ3NTIyfQ.iJZZsuMIEAxUFOjlUd_qu98ZCkhnQf15ORFSM1aNoIc",
+      "Cpwd": "1",
+      "balance": 500050,
+      "email": "Wed Apr 15 2026 15:35:22 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 3,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NjI0MzkzNSwiZXhwIjoxNzc2MjQ3NTM1fQ.95SLR40eWRH3i-qSwCgjoF0kacq50d-zI-XAakPXfOk",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Wed Apr 15 2026 15:35:35 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 4,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NjI0Mzk0NywiZXhwIjoxNzc2MjQ3NTQ3fQ.4XP23YJ_MhQ6iUMfYUQ9PpYyNG-exwtLyDB9aKVNgyg",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Wed Apr 15 2026 15:35:47 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 5,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NjI0NTc5OCwiZXhwIjoxNzc2MjQ5Mzk4fQ.7epI2E-EwCQ8WubyuZ9QBHJOvdGkipsMs0Y5KsaSE6c",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Wed Apr 15 2026 16:06:38 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 6,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3Nzg5NzAzMSwiZXhwIjoxNzc3OTAwNjMxfQ.pFinnj49v4B1vtWcCOIlBy4ccmLnisF5lxMgGAx0_Uo",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Mon May 04 2026 18:47:11 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 7,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3Nzg5NzA0NCwiZXhwIjoxNzc3OTAwNjQ0fQ.zJ7zBvNAae4eKDzObqvwgxOQh3ZrM7-CSmJbAODNcnc",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Mon May 04 2026 18:47:24 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 8,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkxOTE3NiwiZXhwIjoxNzc3OTIyNzc2fQ.mqZASA800P7fi-vlCy8heGtsIxny9VIbwvAwoqAEbzo",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Tue May 05 2026 00:56:16 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 9,
+      "Cname": "Test User",
+      "Cpwd": "1234",
+      "balance": 500306,
+      "email": "test1777920067135@example.com"
+    },
+    {
+      "Cid": 10,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkyMDIwMywiZXhwIjoxNzc3OTIzODAzfQ.fb_XgooBdsunQwjt2_pv7LhBUsf_RXhJMykQeed8qew",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Tue May 05 2026 01:13:23 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 11,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkyMTA2NSwiZXhwIjoxNzc3OTI0NjY1fQ.cDjTGjGzAS9wza5Ne4sW_DjpSuvqNO3bhkpigLuMZNc",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Tue May 05 2026 01:27:45 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 12,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkyMTMyMywiZXhwIjoxNzc3OTI0OTIzfQ.0uAyvNujJR8XKsryreOLMh6v-xLt_N43wjhzo8whlOA",
+      "Cpwd": "1",
+      "balance": 505000,
+      "email": "Tue May 05 2026 01:32:03 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 13,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkyMzQxOCwiZXhwIjoxNzc3OTI3MDE4fQ.y_BAZTgVQND5go_VXwWhJUC71kUd_1v8SJLnz7kzMZQ",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Tue May 05 2026 02:06:58 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 14,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc3NzkyNDU1MCwiZXhwIjoxNzc3OTI4MTUwfQ.1TlulUjhog0U-6RNBDuHi_uv5Uug343QNrYmpCwPi2c",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Tue May 05 2026 02:25:50 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 15,
+      "Cname": "lily jonson",
+      "Cpwd": "roomaan",
+      "balance": 500120,
+      "email": "lilyjonson@gmail.com"
+    },
+    {
+      "Cid": 16,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjE1LCJlbWFpbCI6ImxpbHlqb25zb25AZ21haWwuY29tIiwiaWF0IjoxNzgwMjM0MDU1LCJleHAiOjE3ODAyMzc2NTV9.v8Z1ooPJKwP8UWsR2a4e3de3QnvwjQOZqvLmh9t77Aw",
+      "Cpwd": "15",
+      "balance": 500000,
+      "email": "Sun May 31 2026 19:57:35 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 17,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc4MDI0MDQ2NCwiZXhwIjoxNzgwMjQ0MDY0fQ.XQO0x26WpNYtylIYkHstSGC3SNLbv-40ntB3Ej7IJY0",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Sun May 31 2026 21:44:24 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 18,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc4NDExODQzNCwiZXhwIjoxNzg0MTIyMDM0fQ.Fdox89WP9AXm15kYpXVm06KIp5nZ1MNg_jmUExiNwjQ",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Wed Jul 15 2026 18:57:14 GMT+0530 (India Standard Time)"
+    },
+    {
+      "Cid": 19,
+      "Cname": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDaWQiOjEsImVtYWlsIjoic2FkYWZhcmZhMTQ3QGdtYWlsLmNvbSIsImlhdCI6MTc4NDExODYyMiwiZXhwIjoxNzg0MTIyMjIyfQ.EtmpZJ9BIYCOBboVVcLPIJQG655bbpHvFOBk1me0aA4",
+      "Cpwd": "1",
+      "balance": 500000,
+      "email": "Wed Jul 15 2026 19:00:22 GMT+0530 (India Standard Time)"
+    }
+  ],
+  "BankUserJwt": [],
+  "BankTransferLog": [
+    {
+      "id": null,
+      "sender_cid": 1,
+      "receiver_cid": 15,
+      "sender_label": "ARFA SADAF",
+      "receiver_label": "lily jonson",
+      "amount": 120,
+      "created_at": "2026-05-31T15:18:05.390Z"
+    },
+    {
+      "id": 0,
+      "sender_cid": 1,
+      "receiver_cid": 9,
+      "sender_label": "ARFA SADAF",
+      "receiver_label": "Test User",
+      "amount": 200,
+      "created_at": "2026-07-15T12:30:36.180Z"
+    },
+    {
+      "id": 1,
+      "sender_cid": 1,
+      "receiver_cid": 9,
+      "sender_label": "ARFA SADAF",
+      "receiver_label": "Test User",
+      "amount": 1,
+      "created_at": "2026-07-15T12:31:05.785Z"
+    }
+  ]
+}

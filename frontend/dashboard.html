@@ -52,8 +52,10 @@
             <form id="transferForm">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="receiverId">Receiver Account ID</label>
-                        <input type="number" id="receiverId" name="receiverId" placeholder="e.g. 2" min="1" required>
+                        <label for="receiverId">Receiver Account ID or Email</label>
+                        <input type="text" id="receiverId" name="receiverId" placeholder="e.g. 2 or user@email.com" list="receiverSuggestions" required>
+                        <datalist id="receiverSuggestions"></datalist>
+                        <small id="receiverHint" style="display:block;margin-top:8px;color:#718096;">Loading recipient suggestions...</small>
                     </div>
                     <div class="form-group">
                         <label for="amount">Amount (₹)</label>
@@ -119,12 +121,83 @@
             }
         };
 
+        async function loadRecipients() {
+            const receiverEl = document.getElementById('receiverId');
+            const hintEl = document.getElementById('receiverHint');
+            const listEl = document.getElementById('receiverSuggestions');
+            try {
+                const r = await fetch('/receivers', { method: 'GET', credentials: 'include' });
+                const data = await r.json();
+                if (!data.success || !Array.isArray(data.receivers)) {
+                    if (hintEl) hintEl.textContent = 'Could not load recipients.';
+                    return;
+                }
+                if (data.receivers.length === 0) {
+                    if (hintEl) hintEl.textContent = 'No recipients available yet.';
+                    return;
+                }
+                if (listEl) {
+                    listEl.innerHTML = '';
+                    data.receivers.forEach(function (u) {
+                        var byId = document.createElement('option');
+                        byId.value = String(u.Cid);
+                        byId.label = (u.Cname || ('Account #' + u.Cid)) + (u.email_hint ? (' - ' + u.email_hint) : '');
+                        listEl.appendChild(byId);
+                        if (u.email) {
+                            var byEmail = document.createElement('option');
+                            byEmail.value = String(u.email);
+                            byEmail.label = (u.Cname || ('Account #' + u.Cid)) + ' - ' + (u.email_hint || u.email);
+                            listEl.appendChild(byEmail);
+                        }
+                    });
+                }
+                var examples = data.receivers.slice(0, 4).map(function (u) {
+                    var emailPart = u.email_hint ? (' / ' + u.email_hint) : '';
+                    return u.Cid + ' (' + u.Cname + ')' + emailPart;
+                });
+                if (hintEl) hintEl.textContent = 'Use a registered recipient ID/email. Suggestions: ' + examples.join(', ');
+            } catch (err) {
+                if (hintEl) hintEl.textContent = 'Failed to load recipients.';
+            }
+        }
+
+        async function loadTransactions() {
+            const list = document.getElementById('activityList');
+            try {
+                const r = await fetch('/transactions', { method: 'GET', credentials: 'include' });
+                const data = await r.json();
+                if (!data.success || !Array.isArray(data.transactions)) {
+                    list.innerHTML = '<li><span class="muted">No recent transactions</span><span>—</span></li>';
+                    return;
+                }
+                if (data.transactions.length === 0) {
+                    list.innerHTML = '<li><span class="muted">No recent transactions</span><span>—</span></li>';
+                    return;
+                }
+                list.innerHTML = '';
+                data.transactions.forEach(function (tx) {
+                    var li = document.createElement('li');
+                    var when = tx.created_at ? new Date(tx.created_at).toLocaleString() : '';
+                    var amountClass = tx.type === 'credit' ? 'credit' : 'debit';
+                    var sign = tx.type === 'credit' ? '+ ₹' : '- ₹';
+                    var label = tx.type === 'credit' ? 'Received from ' : 'Transfer to ';
+                    li.innerHTML = '<span class="muted">' + label + (tx.counterparty || 'Unknown') + '<br><small>' + when + '</small></span><span class="' + amountClass + '">' + sign + Number(tx.amount).toFixed(2) + '</span>';
+                    list.appendChild(li);
+                });
+            } catch (err) {
+                list.innerHTML = '<li><span class="muted">Failed to load transactions</span><span>—</span></li>';
+            }
+        }
+
         document.getElementById('transferForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const receiverId = parseInt(document.getElementById('receiverId').value, 10);
+            const receiverValue = document.getElementById('receiverId').value.trim();
             const amount = parseFloat(document.getElementById('amount').value);
-            if (!receiverId || !amount || amount <= 0) {
-                showMsg('Enter valid receiver ID and amount.', 'error');
+            if (!receiverValue || !amount || amount <= 0) {
+                showMsg('Enter valid receiver (ID or email) and amount.', 'error');
+                return;
+            }
+            if (!window.confirm('Confirm transfer of ₹' + amount.toFixed(2) + ' to "' + receiverValue + '"?')) {
                 return;
             }
             try {
@@ -132,7 +205,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ receiver_id: receiverId, amount })
+                    body: JSON.stringify({ receiver_id: receiverValue, amount })
                 });
                 const data = await r.json();
                 if (data.success) {
@@ -140,11 +213,14 @@
                     document.getElementById('balanceAmount').textContent = newBal;
                     document.getElementById('summaryBalance').textContent = '₹' + newBal;
                     document.getElementById('transferForm').reset();
+                    const receiverLabel = (data.receiver_name || ('Account #' + data.receiver_id));
                     var list = document.getElementById('activityList');
                     var li = document.createElement('li');
-                    li.innerHTML = '<span class="muted">Transfer to ' + data.receiver_name + '</span><span class="debit">- ₹' + data.transfer_amount + '</span>';
+                    li.innerHTML = '<span class="muted">Transfer to ' + receiverLabel + '</span><span class="debit">- ₹' + data.transfer_amount + '</span>';
                     list.insertBefore(li, list.firstChild);
-                    showMsg('₹' + data.transfer_amount + ' sent to ' + data.receiver_name + '. New balance: ₹' + newBal, 'success');
+                    showMsg('₹' + data.transfer_amount + ' sent to ' + receiverLabel + '. New balance: ₹' + newBal, 'success');
+                    loadRecipients();
+                    loadTransactions();
                 } else {
                     if (r.status === 401) {
                         showMsg('Session expired. Please sign in again.', 'error');
@@ -164,6 +240,8 @@
         };
 
         window.addEventListener('load', checkBalance);
+        window.addEventListener('load', loadRecipients);
+        window.addEventListener('load', loadTransactions);
     </script>
 </body>
 </html>

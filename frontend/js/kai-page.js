@@ -1,6 +1,6 @@
 (function () {
     var STORAGE_KEY = 'kodbank_kai_chats';
-    var CURRENT_CHAT_KEY = 'kodbank_kai_current';
+    var CURRENT_CHAT_ID_KEY = 'kodbank_kai_current_id';
 
     var messagesWrap = document.getElementById('kai-messages-wrap');
     var greeting = document.getElementById('kai-greeting');
@@ -11,11 +11,40 @@
     var btnNew = document.getElementById('kai-btn-new');
     var chatList = document.getElementById('kai-chat-list');
     var searchInput = document.getElementById('kai-search');
+    var openMenuChatId = null;
+
+    function now() {
+        return Date.now();
+    }
+
+    function generateId() {
+        return 'chat_' + now() + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function defaultChat() {
+        return {
+            id: generateId(),
+            title: 'New chat',
+            pinned: false,
+            updatedAt: now(),
+            messages: []
+        };
+    }
 
     function getChats() {
         try {
             var raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : [];
+            var parsed = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(parsed)) return [];
+            return parsed.map(function (c) {
+                return {
+                    id: c.id || generateId(),
+                    title: c.title || 'New chat',
+                    pinned: c.pinned === true,
+                    updatedAt: Number(c.updatedAt || now()),
+                    messages: Array.isArray(c.messages) ? c.messages : []
+                };
+            });
         } catch (_) {
             return [];
         }
@@ -27,82 +56,83 @@
         } catch (_) {}
     }
 
-    function getCurrentChat() {
+    function getCurrentChatId() {
         try {
-            var raw = localStorage.getItem(CURRENT_CHAT_KEY);
-            return raw ? JSON.parse(raw) : { id: null, messages: [], title: 'New chat' };
+            return localStorage.getItem(CURRENT_CHAT_ID_KEY);
         } catch (_) {
-            return { id: null, messages: [], title: 'New chat' };
+            return null;
         }
     }
 
-    function setCurrentChat(chat) {
+    function setCurrentChatId(id) {
         try {
-            localStorage.setItem(CURRENT_CHAT_KEY, JSON.stringify(chat));
+            localStorage.setItem(CURRENT_CHAT_ID_KEY, id || '');
         } catch (_) {}
     }
 
-    function generateId() {
-        return 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    function sortedChats(chats) {
+        return chats.slice().sort(function (a, b) {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
     }
 
     function titleFromMessages(messages) {
         for (var i = 0; i < messages.length; i++) {
             if (messages[i].role === 'user' && messages[i].content) {
-                var t = messages[i].content.trim().slice(0, 40);
+                var t = messages[i].content.trim().slice(0, 44);
                 return t || 'New chat';
             }
         }
         return 'New chat';
     }
 
-    function renderChatList() {
+    function getCurrentChatOrCreate() {
         var chats = getChats();
-        if (!chatList) return;
-        chatList.innerHTML = '';
-        chats.forEach(function (c) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'kai-chat-item';
-            btn.textContent = c.title || 'Chat';
-            btn.dataset.id = c.id;
-            btn.addEventListener('click', function () {
-                loadChat(c.id);
-            });
-            chatList.appendChild(btn);
-        });
-    }
-
-    function loadChat(id) {
-        var chats = getChats();
-        var chat = chats.find(function (c) { return c.id === id; });
-        if (chat) {
-            setCurrentChat({ id: chat.id, messages: chat.messages || [], title: chat.title });
-            renderMessages(chat.messages || []);
+        var currentId = getCurrentChatId();
+        var current = chats.find(function (c) { return c.id === currentId; });
+        if (!current) {
+            current = defaultChat();
+            chats.unshift(current);
+            saveChats(chats);
+            setCurrentChatId(current.id);
         }
+        return current;
     }
 
-    function addToChatHistory(chat) {
+    function upsertChat(chat) {
         var chats = getChats();
         var idx = chats.findIndex(function (c) { return c.id === chat.id; });
-        if (idx >= 0) {
-            chats[idx] = chat;
-        } else {
-            chats.unshift(chat);
-        }
-        if (chats.length > 50) chats = chats.slice(0, 50);
+        chat.updatedAt = now();
+        if (idx >= 0) chats[idx] = chat;
+        else chats.push(chat);
         saveChats(chats);
-        renderChatList();
+        setCurrentChatId(chat.id);
+    }
+
+    function removeChat(chatId) {
+        var chats = getChats().filter(function (c) { return c.id !== chatId; });
+        saveChats(chats);
+        if (getCurrentChatId() === chatId) {
+            if (chats.length > 0) setCurrentChatId(sortedChats(chats)[0].id);
+            else {
+                var c = defaultChat();
+                saveChats([c]);
+                setCurrentChatId(c.id);
+            }
+        }
     }
 
     function renderMessages(messages) {
         if (!messagesEl) return;
         messagesEl.innerHTML = '';
-        if (messages.length === 0) {
+        if (!messages || messages.length === 0) {
             if (messagesWrap) messagesWrap.classList.remove('has-messages');
+            if (greeting) greeting.style.display = 'flex';
             return;
         }
         if (messagesWrap) messagesWrap.classList.add('has-messages');
+        if (greeting) greeting.style.display = 'none';
         messages.forEach(function (m) {
             var block = document.createElement('div');
             block.className = 'kai-msg-block ' + m.role;
@@ -115,18 +145,97 @@
         messagesEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
 
-    function addMessage(role, content) {
-        if (!messagesEl) return;
-        var block = document.createElement('div');
-        block.className = 'kai-msg-block ' + role;
-        var bubble = document.createElement('div');
-        bubble.className = 'kai-msg-bubble';
-        bubble.textContent = content;
-        block.appendChild(bubble);
-        messagesEl.appendChild(block);
-        if (messagesWrap) messagesWrap.classList.add('has-messages');
-        if (greeting) greeting.style.display = 'none';
-        messagesEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    function renderChatList() {
+        if (!chatList) return;
+        var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        var currentId = getCurrentChatId();
+        var chats = sortedChats(getChats());
+
+        chatList.innerHTML = '';
+        chats.forEach(function (c) {
+            var titleText = c.title || 'New chat';
+            if (q && titleText.toLowerCase().indexOf(q) === -1) return;
+
+            var row = document.createElement('div');
+            row.className = 'kai-chat-row' + (c.id === currentId ? ' active' : '');
+
+            var openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'kai-chat-item';
+            openBtn.textContent = (c.pinned ? '📌 ' : '') + titleText;
+            openBtn.addEventListener('click', function () {
+                setCurrentChatId(c.id);
+                renderMessages(c.messages || []);
+                renderChatList();
+            });
+
+            var menuWrap = document.createElement('div');
+            menuWrap.className = 'kai-chat-menu-wrap';
+
+            var menuBtn = document.createElement('button');
+            menuBtn.type = 'button';
+            menuBtn.className = 'kai-chat-menu-btn';
+            menuBtn.title = 'Chat options';
+            menuBtn.textContent = '⋯';
+            menuBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                openMenuChatId = openMenuChatId === c.id ? null : c.id;
+                renderChatList();
+            });
+
+            var menu = document.createElement('div');
+            menu.className = 'kai-chat-menu' + (openMenuChatId === c.id ? ' open' : '');
+
+            var renameItem = document.createElement('button');
+            renameItem.type = 'button';
+            renameItem.className = 'kai-chat-menu-item';
+            renameItem.textContent = 'Rename';
+            renameItem.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var name = window.prompt('Rename chat:', c.title || 'New chat');
+                if (name && name.trim()) {
+                    c.title = name.trim().slice(0, 80);
+                    upsertChat(c);
+                }
+                openMenuChatId = null;
+                renderChatList();
+            });
+
+            var pinItem = document.createElement('button');
+            pinItem.type = 'button';
+            pinItem.className = 'kai-chat-menu-item';
+            pinItem.textContent = c.pinned ? 'Unpin chat' : 'Pin chat';
+            pinItem.addEventListener('click', function (e) {
+                e.stopPropagation();
+                c.pinned = !c.pinned;
+                upsertChat(c);
+                openMenuChatId = null;
+                renderChatList();
+            });
+
+            var deleteItem = document.createElement('button');
+            deleteItem.type = 'button';
+            deleteItem.className = 'kai-chat-menu-item danger';
+            deleteItem.textContent = 'Delete';
+            deleteItem.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (!window.confirm('Delete this chat?')) return;
+                removeChat(c.id);
+                openMenuChatId = null;
+                var freshCurrent = getCurrentChatOrCreate();
+                renderMessages(freshCurrent.messages);
+                renderChatList();
+            });
+
+            menu.appendChild(renameItem);
+            menu.appendChild(pinItem);
+            menu.appendChild(deleteItem);
+            menuWrap.appendChild(menuBtn);
+            menuWrap.appendChild(menu);
+            row.appendChild(openBtn);
+            row.appendChild(menuWrap);
+            chatList.appendChild(row);
+        });
     }
 
     function addLoading() {
@@ -151,23 +260,27 @@
 
     if (btnNew) {
         btnNew.addEventListener('click', function () {
-            setCurrentChat({ id: generateId(), messages: [], title: 'New chat' });
-            if (messagesEl) messagesEl.innerHTML = '';
-            if (messagesWrap) messagesWrap.classList.remove('has-messages');
-            if (greeting) greeting.style.display = 'flex';
+            var newChat = defaultChat();
+            var chats = getChats();
+            chats.push(newChat);
+            saveChats(chats);
+            setCurrentChatId(newChat.id);
+            renderMessages([]);
+            renderChatList();
+            if (input) input.focus();
         });
     }
 
-    if (searchInput && chatList) {
-        searchInput.addEventListener('input', function () {
-            var q = searchInput.value.trim().toLowerCase();
-            var items = chatList.querySelectorAll('.kai-chat-item');
-            items.forEach(function (item) {
-                var title = (item.textContent || '').toLowerCase();
-                item.style.display = q && title.indexOf(q) === -1 ? 'none' : 'block';
-            });
-        });
+    if (searchInput) {
+        searchInput.addEventListener('input', renderChatList);
     }
+
+    document.addEventListener('click', function () {
+        if (openMenuChatId !== null) {
+            openMenuChatId = null;
+            renderChatList();
+        }
+    });
 
     if (form && input) {
         form.addEventListener('submit', async function (e) {
@@ -176,52 +289,47 @@
             if (!text) return;
 
             input.value = '';
-            var current = getCurrentChat();
-            if (!current.id) current.id = generateId();
-            current.messages = current.messages || [];
+            var current = getCurrentChatOrCreate();
             current.messages.push({ role: 'user', content: text });
-            setCurrentChat(current);
-
-            addMessage('user', text);
+            current.title = titleFromMessages(current.messages);
+            upsertChat(current);
+            renderMessages(current.messages);
+            renderChatList();
             addLoading();
             setLoading(true);
 
             try {
-                var apiUrl = window.location.origin + '/api/kai-chat';
-                var res = await fetch(apiUrl, {
+                var res = await fetch(window.location.origin + '/api/kai-chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
                     body: JSON.stringify({ message: text })
                 });
                 var data = await res.json();
-                removeLoading();
                 var reply = (data && data.text) ? data.text : (data && data.error ? data.error : 'Sorry, I could not respond.');
+                current = getCurrentChatOrCreate();
                 current.messages.push({ role: 'ai', content: reply });
                 current.title = titleFromMessages(current.messages);
-                setCurrentChat(current);
-                addToChatHistory(current);
-                addMessage('ai', reply);
-            } catch (err) {
+                upsertChat(current);
                 removeLoading();
-                var errMsg = 'Network error. Please try again.';
-                current.messages.push({ role: 'ai', content: errMsg });
-                setCurrentChat(current);
-                addMessage('ai', errMsg);
+                renderMessages(current.messages);
+                renderChatList();
+            } catch (_) {
+                current = getCurrentChatOrCreate();
+                current.messages.push({ role: 'ai', content: 'Network error. Please try again.' });
+                upsertChat(current);
+                removeLoading();
+                renderMessages(current.messages);
+                renderChatList();
             } finally {
                 setLoading(false);
-                if (messagesEl) messagesEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
             }
         });
     }
 
     (function init() {
+        var current = getCurrentChatOrCreate();
+        renderMessages(current.messages || []);
         renderChatList();
-        var current = getCurrentChat();
-        if (current.messages && current.messages.length > 0) {
-            renderMessages(current.messages);
-        } else {
-            if (greeting) greeting.style.display = 'flex';
-        }
     })();
 })();

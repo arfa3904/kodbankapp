@@ -13,10 +13,27 @@ const kaiRoutes = require('./routes/kai');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+if (!process.env.JWT_SECRET) {
+    process.env.JWT_SECRET = 'dev-secret-change-me';
+    console.warn('⚠️ JWT_SECRET not set; using a dev default. Set JWT_SECRET in backend/.env for production.');
+}
+
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+    if (
+        req.path === '/' ||
+        req.path === '/register' ||
+        req.path === '/dashboard' ||
+        req.path === '/kai.html' ||
+        req.path.endsWith('.html')
+    ) {
+        res.set('Cache-Control', 'no-store');
+    }
+    next();
+});
 
 app.use(express.static(path.join(__dirname, '../frontend')));
 
@@ -32,11 +49,10 @@ app.get('/kai.html', (req, res) => res.sendFile(path.join(__dirname, '../fronten
 async function start() {
     const ok = await testConnection();
     if (!ok) {
-        console.error('Fix database config (e.g. Aiven .env) and restart.');
-        process.exit(1);
+        console.warn('⚠️ Database not connected. Frontend will load; login/API will fail until .env is set.');
     }
     app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
+        console.log(`Server running on http://localhost:${PORT}`);
     });
 }
 
